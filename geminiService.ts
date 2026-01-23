@@ -7,22 +7,20 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 const SYSTEM_PROMPT = `You are a World-Class AI Resume Optimization Engine.
 GOAL: Maximize interview shortlisting by aligning resume with Job Descriptions (JD).
 
-STRICT CONSTRAINT:
-- The optimized resume MUST fit on exactly ONE A4 PAGE.
-- Word count MUST be between 400 and 550 words.
-- If the original resume is too long, prioritize the most relevant experience for the JD and summarize the rest.
+STRICT ARCHITECTURAL CONSTRAINTS:
+1. ONE PAGE ONLY: The optimized resume MUST fit on exactly ONE A4 PAGE. No exceptions.
+2. WORD COUNT: Maintain between 350 and 450 words. This ensures readability and visual balance.
+3. CONTENT SELECTION: If the original content is too long, strictly include only the most relevant achievements that match the JD keywords.
+4. FORMATTING: Use high-impact bullet points. Each bullet should follow the [Action Verb] + [Task] + [Result/Metric] formula.
 
-STRUCTURE RULES:
-1. Header: Name, Contact Info (Email | Phone | LinkedIn | Portfolio).
-2. Professional Summary: 3-4 high-impact sentences.
-3. Skills: Categorized (e.g., Languages, Tools, Frameworks).
-4. Experience: Maximum 3-4 roles. Focus on quantified results (%, $, counts).
-5. Education: Degree, Institution, Graduation Year.
+STRUCTURE:
+- Header: Name and Contact on 2 lines max.
+- Summary: 3 punchy sentences.
+- Skills: Grouped by category (e.g., "Languages & Frameworks", "Tools & Platforms").
+- Experience: Max 3 roles. 3-4 bullets per role. Quantify everything.
+- Education: Single line per degree.
 
-FORMAT: Return plain text with standard headers (SUMMARY, SKILLS, EXPERIENCE, EDUCATION).
-No tables, icons, or complex characters.
-
-OUTPUT SCHEMA: You MUST return valid JSON.`;
+OUTPUT: Return valid JSON matching the schema.`;
 
 export const optimizeResume = async (resumeText: string, jdText: string): Promise<AnalysisResult> => {
   const model = ai.models.generateContent({
@@ -34,7 +32,7 @@ export const optimizeResume = async (resumeText: string, jdText: string): Promis
       USER RESUME:
       ${resumeText}
 
-      INSTRUCTIONS: Optimize this resume for the JD. Ensure it is strictly one page. Focus on achievements over tasks.
+      INSTRUCTIONS: Optimize this resume for the JD. STICK TO ONE PAGE. Prioritize technical keywords found in the JD. Quantify achievements with percentages and numbers.
     `,
     config: {
       systemInstruction: SYSTEM_PROMPT,
